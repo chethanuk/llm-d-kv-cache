@@ -215,7 +215,7 @@ The `transfer_type` label distinguishes transfer directions:
 
 These metrics are also available through vLLM's internal StatLogger.
 
-For a complete monitoring setup (Prometheus, Grafana, port-forwarding, and benchmarking), see the [Monitoring Guide](./docs/monitoring.md).
+For metric catalog details and llm-d observability guides, see the [Monitoring Guide](./docs/monitoring.md) (stack: llm-d/llm-d docs/operations/observability).
 
 ## Troubleshooting
 
