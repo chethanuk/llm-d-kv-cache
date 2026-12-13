@@ -35,7 +35,13 @@ def activator_process(
     logger.info(f"Activator P{process_num} started - monitoring every {logger_interval}s")
     logger.info(f"Activator P{process_num} thresholds: cleanup={cleanup_threshold}%, target={target_threshold}%")
 
-    deletion_active = False
+    # A replacement activator inherits the flag a SIGKILLed predecessor left set;
+    # start from it so the OFF branch can still clear it at the target threshold.
+    deletion_active = deletion_event.is_set()
+    if deletion_active:
+        logger.warning(
+            f"Activator P{process_num}: deletion already ON at startup - resuming until usage <= {target_threshold}%"
+        )
     last_stats_send_time = 0.0
 
     try:
