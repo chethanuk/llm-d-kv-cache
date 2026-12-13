@@ -15,6 +15,8 @@ All configuration is done through environment variables. These can be set direct
 | `CLEANUP_THRESHOLD` | float | `85.0` | Disk usage % to trigger deletion |
 | `TARGET_THRESHOLD` | float | `70.0` | Disk usage % to stop deletion |
 
+Thresholds must satisfy `0 <= TARGET_THRESHOLD < CLEANUP_THRESHOLD <= 100`. The evictor exits at startup with `ERROR: ...` if they do not, or if a value in the "Valid Values" columns below is out of range.
+
 ### Multi-Process Configuration
 
 | Variable | Type | Default | Valid Values | Description |

@@ -2,6 +2,7 @@
 
 import os
 from dataclasses import dataclass
+from math import isfinite
 
 # Default configuration values
 DEFAULT_PVC_MOUNT_PATH = "/kv-cache"
@@ -68,6 +69,30 @@ class Config:
             "enable_dir_cleanup": self.enable_dir_cleanup,
             "dir_cleanup_ttl_seconds": self.dir_cleanup_ttl_seconds,
         }
+
+    def validate(self) -> None:
+        """Raise ValueError if a numeric setting would break eviction at runtime."""
+        if not 0 <= self.target_threshold < self.cleanup_threshold <= 100:
+            # Overlapping trigger and stop conditions toggle deletion on successive polls.
+            raise ValueError(
+                "thresholds must satisfy 0 <= TARGET_THRESHOLD < CLEANUP_THRESHOLD <= 100 "
+                f"(got TARGET_THRESHOLD={self.target_threshold}, CLEANUP_THRESHOLD={self.cleanup_threshold})"
+            )
+        if not (isfinite(self.logger_interval) and self.logger_interval > 0):
+            raise ValueError(f"LOGGER_INTERVAL_SECONDS must be finite and > 0 (got {self.logger_interval})")
+        for name, value in (
+            ("FILE_QUEUE_MAXSIZE", self.file_queue_maxsize),
+            ("FILE_QUEUE_MIN_SIZE", self.file_queue_min_size),
+            ("DELETION_BATCH_SIZE", self.deletion_batch_size),
+        ):
+            if value <= 0:
+                raise ValueError(f"{name} must be > 0 (got {value})")
+        for name, value in (
+            ("FILE_ACCESS_TIME_THRESHOLD_MINUTES", self.file_access_time_threshold_minutes),
+            ("DIR_CLEANUP_TTL_SECONDS", self.dir_cleanup_ttl_seconds),
+        ):
+            if not (isfinite(value) and value >= 0):
+                raise ValueError(f"{name} must be finite and >= 0 (got {value})")
 
     @classmethod
     def from_env(cls) -> "Config":

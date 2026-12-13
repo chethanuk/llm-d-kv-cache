@@ -429,14 +429,16 @@ def main():
 
     try:
         config = Config.from_env()
-        setup_logging(config.log_level, None, config.log_file_path)
 
-        # Validate crawler count before creating evictor
+        # Validate config before logging setup or creating evictor
         try:
             get_hex_modulo_ranges(config.num_crawler_processes)
+            config.validate()
         except ValueError as e:
             print(f"ERROR: {e}", flush=True)
             sys.exit(1)
+
+        setup_logging(config.log_level, None, config.log_file_path)
 
         total_procs = config.num_crawler_processes + 2
         if config.enable_dir_cleanup:
